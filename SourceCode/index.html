@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoKalite | Üretim ve kalite</title>
+<link rel="stylesheet" href="/panel.css"><script defer src="/panel.js"></script><script defer src="/kalite.js"></script>
+<script defer src="/tanimlar.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+<a class="logo" href="#ozet" aria-label="AutoKalite ana sayfa"><svg viewBox="0 0 40 40" width="36" height="36" fill="none"><path fill="#55dfc2" d="M20 1 37 11V29L20 39 3 29V11Z"/><path d="m10 26 10-17 4 7m-7 6 5 5 9-12" stroke="#102a40" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/></svg>Auto<span>Kalite</span></a>
+<nav><a href="#ozet" data-icon="grid">Genel bakış</a><a href="#arac" data-icon="car">Araçlar</a><a href="#kalite" data-icon="checked">Kalite kontrol</a><a href="#tanim" data-icon="grid">Tanımlar</a><a href="#analiz" data-icon="db">SQL analizleri</a></nav>
+<span id="net" role="status">Bağlantı bekleniyor</span>
+</div></header>
+<main class="wrap">
+<p id="error" role="alert" hidden></p>
+<section id="ozet">
+<div class="heading"><div><div class="kicker">BOYA VE KAPORTA</div><h1>Kalite özeti</h1></div>
+<form id="dates" class="tools">
+<label>Dönem<select id="range">
+<option value="all">İlk üretimden bugüne</option>
+<option value="today">Bugün</option>
+<option value="month">Bu ay</option>
+<option value="year">Bu yıl</option>
+<option value="custom">Özel aralık</option>
+</select></label>
+<label>Üretim başlangıcı<input id="d1" type="date" required></label>
+<label>Üretim sonu<input id="d2" type="date" required></label>
+<button data-icon="refresh">Uygula</button><button type="button" class="light print" data-icon="printer">Yazdır</button>
+</form></div>
+<div class="auto-info"><span id="dateNote"></span><span id="clockLine"></span></div>
+<div id="board" aria-live="polite"></div>
+</section>
+<section id="arac" hidden>
+<div class="heading"><div><div class="kicker">ÜRETİM KAYITLARI</div><h1>Araç yönetimi</h1></div>
+<div class="tools"><button class="light" id="carCsv" data-icon="download" disabled>CSV indir</button><button id="add" data-icon="plus">Araç ekle</button></div></div>
+<div class="panel">
+<form id="find" class="tools">
+<label class="grow">Araç, parti, model veya renk<input id="term" type="search" maxlength="40" placeholder="Örn. AK-0001" autocomplete="off"></label>
+<label>Son kontrol<select id="status"><option value="-1">Tüm durumlar</option><option value="2">Bekliyor</option><option value="1">Kusurlu</option><option value="0">Geçti</option></select></label>
+<button data-icon="search">Ara</button><button type="button" id="clear" class="light">Temizle</button>
+</form>
+<div id="cars"></div></div>
+</section>
+<section id="kalite" hidden>
+<div class="heading"><div><div class="kicker">BOYA VE KAPORTA</div><h1>Kalite kontrol</h1></div>
+<button id="qRefresh" class="light" data-icon="refresh">Yenile</button></div>
+<div id="qCounts" class="tasks"></div>
+<div class="panel qFinder">
+<label class="grow">Bekleyen araçlar<select id="qList"><option value="">Araç seçin</option></select></label>
+<form id="qLookup" class="tools"><label class="grow">Araç numarası<input id="qNo" type="search" placeholder="AK-0003" required maxlength="20"></label><button data-icon="search">Getir</button></form>
+</div>
+<div id="qWelcome" class="panel empty">Bekleyen araçlardan birini seçin veya aracın numarasını yazın.</div>
+<div id="qWorkspace" hidden>
+<div id="qOverview" class="panel"></div>
+<div class="qColumns">
+<div>
+<form id="qInspect" class="panel" hidden>
+<div class="row"><h2 id="qTitle">Yeni kontrol</h2><span class="kicker">DENETİM FORMU</span></div>
+<div class="pair"><label>Denetçi<select id="qWorker" required></select></label>
+<label>Kontrol zamanı · otomatik<input id="qWhen" class="auto-time" type="text" readonly aria-readonly="true" title="Zaman otomatik kaydedilir"></label></div>
+<fieldset class="decision"><legend>Kontrol sonucu</legend>
+<label><input type="radio" name="qResult" value="gecti" required> Kusur yok</label>
+<label><input type="radio" name="qResult" value="kusurlu" required> Kusurlu</label></fieldset>
+<div id="qFaults" hidden>
+<p class="muted">Kusurlu bölgeyi araç üzerinden veya listeden seçin. Aracın önü yukarı bakar.</p>
+<div class="vehicle-select">
+<svg viewBox="0 0 224 370" id="qMap" role="group" aria-label="Otomobilin üstten görünüşü. Renkli bölgeler seçilebilir.">
+<defs>
+<linearGradient id="bodyFill"><stop stop-color="#a1b9cb"/><stop offset=".16" stop-color="#e3edf2"/><stop offset=".5" stop-color="#f8fbfd"/><stop offset=".84" stop-color="#e3edf2"/><stop offset="1" stop-color="#a1b9cb"/></linearGradient>
+<linearGradient id="glass" x2=".25" y2="1"><stop stop-color="#1e3953"/><stop offset="1" stop-color="#54788c"/></linearGradient>
+</defs>
+<path d="M108 10l4-5 4 5" fill="none" stroke="#597385" stroke-width="2"/>
+<g fill="#18374b"><rect x="31" y="75" width="21" height="50" rx="5"/><rect x="172" y="75" width="21" height="50" rx="5"/><rect x="31" y="252" width="21" height="47" rx="5"/><rect x="172" y="252" width="21" height="47" rx="5"/></g>
+<path d="M38 66Q39 16 112 16Q185 16 186 66L188 295Q188 345 164 350Q112 362 60 350Q36 345 36 295Z" fill="url(#bodyFill)" stroke="#829fb5" stroke-width="2"/>
+<path d="M64 29Q112 15 160 29L144 35H80Z" fill="#233e56"/>
+<path d="M48 53L57 34L75 41L66 50ZM176 53L167 34L149 41L158 50Z" fill="#ffe4a6" stroke="#b49767"/>
+<path d="M44 136Q12 135 16 149L43 151ZM180 136Q212 135 208 149L181 151Z" fill="#88a7bd"/>
+<path d="M53 121Q112 94 171 121L154 163Q112 157 70 163ZM54 276L71 244H153L170 276Q112 293 54 276Z" fill="url(#glass)"/>
+<path d="M55 139L66 165V243L53 267Z M169 139L158 165V243L171 267Z" fill="#3a596e"/>
+<path d="M46 319L63 335L85 337L79 329ZM178 319L161 335L139 337L145 329Z" fill="#d9605e"/>
+<g class="spots">
+<g data-zone="B2" role="button" tabindex="0" aria-label="Kaput"><path d="M58 57L77 43H147L166 57L170 114Q112 89 54 114Z"/><text x="112" y="79">Kaput</text></g>
+<g data-zone="B1" role="button" tabindex="0" aria-label="Sol ön kapı"><path d="M39 128L49 125L65 165V205H39Z"/><text transform="translate(50 175) rotate(-90)">Sol ön</text></g>
+<g data-zone="B4" role="button" tabindex="0" aria-label="Sağ ön kapı"><path d="M185 128L175 125L159 165V205H185Z"/><text transform="translate(174 175) rotate(90)">Sağ ön</text></g>
+<g data-zone="B3" role="button" tabindex="0" aria-label="Tavan"><path d="M72 168Q112 160 152 168V239Q112 234 72 239Z"/><text x="112" y="205">Tavan</text></g>
+<g data-zone="B6" role="button" tabindex="0" aria-label="Sol arka çamurluk"><path d="M39 250H51L55 273L65 285L53 315L40 310Z"/><text transform="translate(49 283) rotate(-90)">Sol arka</text></g>
+<g data-zone="B5" role="button" tabindex="0" aria-label="Bagaj kapağı"><path d="M70 287Q112 295 154 287L166 315L140 327H84L58 315Z"/><text x="112" y="312">Bagaj</text></g>
+</g></svg>
+<div class="qInputs">
+<label>Bölge<select id="qZone"></select></label>
+<label>Kusur türü<select id="qKind"></select></label>
+<div class="pair"><label>Seviye<select id="qLevel"><option value="1">1 · Düşük</option><option value="2">2 · Orta</option><option value="3">3 · Yüksek</option></select></label>
+<label>Adet<input id="qQty" type="number" value="1" min="1" max="32767"></label></div>
+<button id="qPlus" class="light" type="button" data-icon="plus">Bulguyu ekle</button>
+<p class="muted">Aynı bölge ve tür tekrarlanırsa adetler toplanır, en yüksek seviye alınır.</p></div>
+</div>
+<div id="qItems" aria-live="polite"></div>
+</div>
+<div class="photoBox"><label>Fotoğraf ekle (isteğe bağlı)<input id="qFile" type="file" accept="image/jpeg,image/png"></label>
+<p class="muted" id="photoHelp"></p>
+<div id="qMedia" hidden><img id="qPreview" alt="Seçilen kontrol fotoğrafı"><label>Fotoğraf açıklaması<input id="qCaption" maxlength="160"></label><button type="button" class="subtle" id="qResetFile">Fotoğrafı kaldır</button></div></div>
+<p class="muted timing">Kontrol saati kaydı onayladığınızda belirlenir.</p>
+<div class="tools"><button type="submit" class="light" value="prova">Kaydetmeden dene</button><button type="submit" value="save">Kontrolü kaydet</button></div>
+</form>
+<form id="qFix" class="panel" hidden>
+<h2>Onarım kaydı</h2><p class="muted">Her açık bulgunun onarımını ayrı ayrı kaydedin. Hepsi kapanınca tekrar kontrol formu açılır.</p>
+<label>Açık bulgu<select id="qFinding" required></select></label>
+<label>Yapılan işlem<input id="qAction" maxlength="120" required minlength="2" placeholder="Örn. Lokal boya rötuşu"></label>
+<div class="pair"><label>Toplam maliyet (TL)<input id="qCost" required type="number" min="0" max="9999999999.99" step=".01"></label>
+<label>Onarım bitişi · otomatik<input id="qFinish" class="auto-time" type="text" readonly aria-readonly="true" title="Zaman otomatik kaydedilir"></label></div>
+<p class="muted timing">Onarım bitiş saati kaydı onayladığınızda belirlenir.</p>
+<div class="tools"><button value="prova" class="light">Kaydetmeden dene</button><button value="save">Onarımı kaydet</button></div>
+</form>
+<div id="qPass" class="panel" hidden><h2>Kontrol tamamlandı</h2><p class="muted">Son kontrolde kusur bulunmadı. Önceki denetimler ve onarımlar araç geçmişinde saklanır.</p></div>
+<p id="qFeedback" role="status" hidden></p>
+</div>
+<aside class="panel"><h2>Kontrol geçmişi</h2><div id="qHistory"></div></aside>
+</div></div></section>
+<section id="tanim" hidden>
+<div class="heading"><div><div class="kicker">ÜRETİM VE KALİTE</div><h1>Tanımlar</h1></div>
+<div class="tools"><button id="defReload" class="light" data-icon="refresh">Yenile</button><button id="defNew" data-icon="plus">Yeni kayıt</button></div></div>
+<div class="panel">
+<div class="tools"><label class="grow">Kayıt türü<select id="defKey">
+<option value="T01">Modeller</option><option value="T02">Üretim hatları</option><option value="T03">Vardiyalar</option>
+<option value="T04">Denetçiler</option><option value="T05">Kusur türleri</option><option value="T06">Üretim partileri</option>
+</select></label><label class="grow">Listede ara<input id="defFind" type="search" placeholder="Kod veya ad"></label>
+<a id="defQ" class="toControl" href="#analiz/T01">SQL sorgusu ↗</a></div>
+<div id="defRows"></div>
+<p class="muted">Bağlı kayıtlar silinemez. Araç üretilen partilerin bilgileri korunur. Bir tanımın adı değiştiğinde geçmiş raporlarda da yeni ad görünür.</p>
+</div></section>
+<section id="analiz" hidden>
+<div class="heading"><div><div class="kicker">SORGU VE RAPORLAMA</div><h1>SQL analizleri</h1></div>
+<div class="tools"><button class="light print" data-icon="printer">Yazdır</button><button id="csv" data-icon="download" disabled>CSV indir</button></div></div>
+<div class="panel"><label>Analiz seçimi<select id="pick"></select></label>
+<p id="purpose"></p><div id="method"></div>
+<details id="codebox"><summary>SQL kodunu göster</summary><pre id="code"></pre></details>
+<form class="tools" id="execute">
+<div class="tools" id="period"><button class="light" type="button" id="sAuto">İlk üretimden bugüne</button><label>Üretim başlangıcı<input id="s1" type="date" required></label><label>Üretim sonu (dahil)<input id="s2" type="date" required></label></div>
+<div class="tools" id="searchArgs" hidden><label>Arama<input id="qTerm" maxlength="40"></label><label>Son kontrol<select id="qStatus"><option value="-1">Tümü</option><option value="2">Bekliyor</option><option value="1">Kusurlu</option><option value="0">Geçti</option></select></label></div>
+<label id="carArg" hidden>Araç no<input id="qCar" maxlength="20" value="AK-0001"></label>
+<div id="costArgs" class="tools" hidden>
+<label>Araç no (isteğe bağlı)<input id="costCar" type="text" maxlength="20" placeholder="Tüm araçlar" autocomplete="off" disabled></label>
+<label>En düşük maliyet (TL)<input id="costMin" type="text" inputmode="decimal" maxlength="13" required value="700" disabled></label>
+<label>En yüksek maliyet (TL)<input id="costMax" type="text" inputmode="decimal" maxlength="13" required value="800" disabled></label>
+</div>
+<button data-icon="play">Çalıştır</button></form>
+</div><div class="panel" id="out"></div>
+</section>
+</main>
+<dialog id="defDialog" aria-labelledby="defTitle">
+<div class="row"><h2 id="defTitle">Tanım</h2><button type="button" class="light icon" id="defClose" aria-label="Kapat" data-icon="x"></button></div>
+<form id="defForm">
+<label>Kod<input required id="defCode" autocomplete="off" maxlength="10" pattern="[A-Za-z0-9][A-Za-z0-9\-]*"></label>
+<label id="defNameBox"><span id="defNameLabel">Ad</span><input id="defName" maxlength="60"></label>
+<label id="defActiveBox">Görev durumu<select id="defActive"><option value="1">Aktif</option><option value="0">Pasif</option></select></label>
+<div id="defBatch"><label>Model<select id="defModel"></select></label><label>Üretim hattı<select id="defLine"></select></label><label>Vardiya<select id="defShift"></select></label></div>
+<p id="defWarn" class="muted"></p><p id="defError" role="alert" hidden></p><button id="defSave">Kaydet</button>
+</form></dialog>
+<dialog id="dlg"><div class="row"><h2 id="dt"></h2><button id="close" class="light icon" aria-label="Kapat" data-icon="x"></button></div>
+<div id="details" hidden></div>
+<form id="edit" hidden>
+<label>Araç numarası<input id="num" placeholder="AK-1201" maxlength="20" pattern="[a-zA-Z0-9][a-zA-Z0-9\-]{0,19}" required title="En fazla 20 karakter. Harf, rakam ve tire kullanın."></label>
+<label>Üretim partisi<select id="batch" required></select></label>
+<label>Üretim zamanı · otomatik<input id="made" class="auto-time" type="text" readonly aria-readonly="true" title="Zaman otomatik kaydedilir"></label>
+<label>Renk<input id="color" placeholder="Örn. Gri" maxlength="30" required></label>
+<p class="muted" id="formNote"></p><button id="save">Kaydet</button>
+</form>
+<div id="remove" hidden><p id="confirmText"></p><div class="tools"><button id="cancel" class="light">Vazgeç</button><button class="red" id="confirm">Aracı sil</button></div></div>
+<p id="modalError" role="alert" hidden></p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

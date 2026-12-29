@@ -1,0 +1,15 @@
+.venv/
+.env
+.env.*
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.bak
+*.BAK
+*.zip
+*.log
+*.mdf
+*.ldf
+KaliteFotograflari/
+.vscode/
+Thumbs.db
