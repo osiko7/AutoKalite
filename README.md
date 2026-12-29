@@ -4,6 +4,8 @@ Otomobil üretiminde boya ve kaporta hatalarını izleyen yerel web uygulaması.
 
 **Proje sahibi** [osiko7](https://github.com/osiko7) · Bireysel çalışma · Veritabanı Yönetim Sistemleri
 
+[Teknik rapor](Project_Report.pdf) · [ER diyagramı ve veri sözlüğü](ER_Diagram.pdf) · [SQL dosyası](TumKodlar.sql) · [Test sonuçları](Testler/AutoKalite_Test_Sonuclari.md)
+
 ## Kurulum
 
 Windows üzerinde Python 3.11–3.13, SQL Server Express ve Microsoft ODBC Driver 18 for SQL Server kullanılır. Yerel bağlantı varsayılan olarak `.\SQLEXPRESS` ve Windows kimlik doğrulamasını kullanır. Farklı bir örnekte önce PowerShell üzerinden `$env:AUTOKALITE_SERVER = 'SUNUCU\ORNEK'` ayarlanabilir.
@@ -37,6 +39,12 @@ Elle başlatmak için kurulumdan sonra proje kökünden aşağıdaki komut kulla
 
 [Analizler](03_Analiz.sql), [panel](SourceCode/05_Panel.sql), [kalite](SourceCode/06_Kalite.sql) ve [tanımlar](SourceCode/07_Tanimlar.sql) doğrudan uygulama tarafından okunur. Girdiler parametreli gönderilir. API serbest SQL yürütmez. Yazma işlemleri [panel.py](SourceCode/panel.py) ve [tanimlar.py](SourceCode/tanimlar.py) dosyalarındadır.
 
+### Panelden örnek grafik
+
+![İlk kontrolde kusurlu araçların aylık oranı](Docs/Aylik_Kusur.svg)
+
+Başlangıç verisinde en yüksek oran nisanda %14,95, en düşük oran mayısta %10,64 olarak ölçüldü. Grafik, panelin D01 sonuçları için ürettiği SVG çıktısını kullanır.
+
 ## Doğrulama
 
 01.01.2026–30.06.2026 döneminde ilk kurulum 1.200 araç, 1.146 ilk kontrol, 54 bekleyen, 140 kusurlu ve 1.006 ilk geçiş üretir. İlk kusur oranı %12,22 olur. Ağustos 2026 boşken oran tanımsızdır. A15 tüm araçlar için 700–800 TL aralığında ilk yüklemede yedi satır verir. [Test günlüğündeki](Testler/AutoKalite_Test_Sonuclari.md) DENE-3002 sonradan eklenmiştir ve sekizinci satırı sağlar. [Y02 örnek çıktısı](Testler/AutoKalite_Y02.csv) iki kontrolü gösterir.
@@ -51,5 +59,7 @@ Tekrarlanabilir API testleri SQL Server’a bağlanmaz. Bellekteki SQLite uyarla
 ## Yerel yedek ve gizlilik
 
 `Yedek_Al.cmd` yerel SQL Server'ın varsayılan yedek klasöründe COPY_ONLY ve CHECKSUM ile yeni bir yedek üretir. RESTORE VERIFYONLY doğrulamasından sonra dosyayı kopyalar ve AutoKalite_Teslim_*.zip içine Database.bak adıyla ekler. Mevcut yedeğin üzerine yazmaz. Yedekleme ve doğrulama için SQL Server yetkileri, kopyalama için Windows okuma izni gerekir. Kopyalama izni yoksa terminaldeki doğrulanmış dosya yolunu kullanın. Bu denetim tam geri yükleme testi yerine geçmez.
+
+Arşive [dosya listesi](Scripts/paket.txt) dışındaki geliştirme dosyaları eklenmez. Kişisel rapor ile alınan bir yedeği bu depoya göndermeyin. Örnek verilerle sıfırdan kurulum için `Kur.cmd` yeterlidir.
 
 Yerel fotoğraflar dosya sisteminde tutulur. Veritabanı yalnızca yol ve açıklama içerir. Yedek, yerel görseller ve kişisel belgeler GitHub'a gönderilmez. Veritabanı yedeğini sadece izin verilen ders teslim kanalında paylaşın.
