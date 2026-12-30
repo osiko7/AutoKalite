@@ -4,7 +4,7 @@ Otomobil üretiminde boya ve kaporta hatalarını izleyen yerel web uygulaması.
 
 **Proje sahibi** [osiko7](https://github.com/osiko7) · Bireysel çalışma · Veritabanı Yönetim Sistemleri
 
-[Teknik rapor](Project_Report.pdf) · [ER diyagramı ve veri sözlüğü](ER_Diagram.pdf) · [SQL dosyası](TumKodlar.sql) · [Test sonuçları](Testler/AutoKalite_Test_Sonuclari.md)
+[Teknik rapor](Project_Report.pdf) · [ER diyagramı ve veri sözlüğü](ER_Diagram.pdf) · [SQL dosyası](TumKodlar.sql) · [Ekran görüntüleri](#ekran-görüntüleri) · [Test sonuçları](Testler/AutoKalite_Test_Sonuclari.md)
 
 ## Kurulum
 
@@ -39,7 +39,51 @@ Elle başlatmak için kurulumdan sonra proje kökünden aşağıdaki komut kulla
 
 [Analizler](03_Analiz.sql), [panel](SourceCode/05_Panel.sql), [kalite](SourceCode/06_Kalite.sql) ve [tanımlar](SourceCode/07_Tanimlar.sql) doğrudan uygulama tarafından okunur. Girdiler parametreli gönderilir. API serbest SQL yürütmez. Yazma işlemleri [panel.py](SourceCode/panel.py) ve [tanimlar.py](SourceCode/tanimlar.py) dosyalarındadır.
 
-### Panelden örnek grafik
+## Ekran görüntüleri
+
+### Genel bakış
+
+Panel, üretim tarihine göre altı göstergeyi ve beş grafiği günceller. İlk kurulumda 1.200 araç vardır. Aşağıdaki görüntüde iki deneme aracı da yer aldığı için toplam 1.202’dir.
+
+![Kalite özeti, aylık kusur oranı, ilk kontrol dağılımı, hat ve vardiya, onarım giderleri ve kusurlu bölgeler](Docs/Ekranlar/genel-bakis.jpg)
+
+<details>
+<summary><strong>Araçlar</strong> · Arama ve son kontrol durumu</summary>
+
+Aynı aramada DENE-3001 ilk kontrolünü beklerken DENE-3002 onarımın ardından kontrolden geçmiş görünüyor.
+
+![DENE-300 aramasıyla bulunan iki araç ve son durumları](Docs/Ekranlar/araclar.jpg)
+
+</details>
+
+<details>
+<summary><strong>Kalite kontrol</strong> · Araç şemasında kusur seçimi</summary>
+
+Denetçi sağ ön kapıyı araç şemasından seçer, kusurun türünü, seviyesini ve adedini girer. DENE-3001 için görüntülenen form kaydedilmedi.
+
+![İlk kontrol formunda sağ ön kapı ve orta seviyeli boya çiziği seçimi](Docs/Ekranlar/kalite-kontrol.jpg)
+
+</details>
+
+<details>
+<summary><strong>Tanımlar</strong> · Modeller ve bağlı üretim partileri</summary>
+
+Üç model toplam 120 üretim partisine bağlıdır. Kullanılan modelin silme düğmesi devre dışıdır.
+
+![Ada Sedan, Kuzey SUV ve Yel Hatchback modelleri ve parti sayıları](Docs/Ekranlar/tanimlar.jpg)
+
+</details>
+
+<details>
+<summary><strong>SQL analizleri</strong> · A15 onarım maliyeti sorgusu</summary>
+
+700–800 TL aralığında sekiz onarım bulunur. DENE-3002 iki kez kontrol edilse de 750 TL tutarındaki onarım sonuçlara yalnızca bir kez girer.
+
+![A15 sorgusunda iki sınır dahil 700–800 TL aralığındaki onarımlar](Docs/Ekranlar/sql-analizleri.jpg)
+
+</details>
+
+### İlk altı ayın kusur oranı
 
 ![İlk kontrolde kusurlu araçların aylık oranı](Docs/Aylik_Kusur.svg)
 

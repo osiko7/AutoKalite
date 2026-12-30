@@ -6,6 +6,11 @@
 Baslat.cmd
 Data/AutoKalite.json
 Docs/Aylik_Kusur.svg
+Docs/Ekranlar/araclar.jpg
+Docs/Ekranlar/genel-bakis.jpg
+Docs/Ekranlar/kalite-kontrol.jpg
+Docs/Ekranlar/sql-analizleri.jpg
+Docs/Ekranlar/tanimlar.jpg
 ER_Diagram.pdf
 Kur.cmd
 Project_Report.pdf
